@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3eadb">
+<title>A Little Surprise ♡</title>
+<style>
+:root{
+  --bg:#f3eadb; --paper:#fffcf6; --pink:#b88a5e; --pink-dark:#7a5233;
+  --ink:#4a3426; --muted:#9a8068; --line:#5c4333; --shadow:#c4a27c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100svh; color:var(--ink);
+  background:radial-gradient(circle at 18% 12%,#fffaf0 0,transparent 34%),
+             radial-gradient(circle at 85% 90%,#f5e2c8 0,transparent 38%),
+             linear-gradient(135deg,#f6eedf,#efe4d2 55%,#f8f0e2);
+  background-attachment:fixed;
+  font-family:Georgia,"Times New Roman",serif;
+  display:flex; justify-content:center; padding:22px 14px 34px;
+  overflow-x:hidden;
+}
+main{width:min(100%,440px); margin:auto; position:relative; z-index:1}
+
+/* floating hearts in the background */
+.float-heart{
+  position:fixed; bottom:-40px; z-index:0; pointer-events:none;
+  color:var(--pink); opacity:0; user-select:none;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp{
+  0%{transform:translateY(0) translateX(0) rotate(-10deg); opacity:0}
+  10%{opacity:.35}
+  50%{transform:translateY(-55vh) translateX(18px) rotate(10deg)}
+  90%{opacity:.25}
+  100%{transform:translateY(-115vh) translateX(-14px) rotate(-8deg); opacity:0}
+}
+
+.kicker{text-align:center; font:700 9px/1.6 ui-monospace,monospace; letter-spacing:.34em; color:#8c7258; margin:8px 0 14px}
+.window{
+  background:var(--paper); border:1.5px solid var(--line); border-radius:12px;
+  overflow:hidden; box-shadow:5px 6px 0 var(--shadow),0 18px 45px #6b4a2e1a;
+  transform:rotate(-.35deg);
+  position:relative;
+  transition:box-shadow .25s ease;
+}
+.window::before{ /* subtle polka-dot paper texture */
+  content:""; position:absolute; inset:32px 0 0 0; pointer-events:none;
+  background-image:radial-gradient(#e6d3b8 1px,transparent 1.4px);
+  background-size:18px 18px; opacity:.45;
+}
+.bar{
+  height:32px; background:linear-gradient(180deg,#c4956a,var(--pink));
+  border-bottom:1.5px solid var(--line);
+  display:flex; align-items:center; gap:6px; padding:0 10px; position:relative; z-index:1;
+}
+.dot{width:8px;height:8px;border:1px solid #4a2f20;border-radius:50%;background:#ffd46d;transition:transform .2s}
+.dot:nth-child(2){background:#e8c9a0}.dot:nth-child(3){background:#a9c4a0}
+.bar:hover .dot{transform:scale(1.35)}
+.filename{margin-left:auto;font:700 9px ui-monospace,monospace;letter-spacing:.08em;color:#fff}
+.screen{
+  padding:34px 22px 30px; min-height:420px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; position:relative; z-index:1;
+}
+.screen:not(.hidden){animation:screenIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+.tiny{font:700 9px ui-monospace,monospace;letter-spacing:.28em;text-transform:uppercase;color:#8c7258}
+h1,h2,p{margin-top:0}
+h1{
+  font-size:clamp(32px,9vw,47px); line-height:1.04; font-weight:500; font-style:italic;
+  margin:18px 0 10px;
+  background:linear-gradient(100deg,var(--pink-dark) 20%,#d0a47a 45%,var(--pink-dark) 70%);
+  background-size:220% auto; -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:var(--pink-dark);
+  animation:shine 4s linear infinite;
+}
+@keyframes shine{to{background-position:-220% center}}
+h2{font-size:26px; font-weight:500; color:var(--pink-dark); margin:10px 0}
+.sub{font:12px/1.8 ui-monospace,monospace; max-width:290px; color:#5a4636}
+.cat{font-size:48px; line-height:1; margin:0 0 20px; filter:grayscale(.25); display:inline-block; animation:bob 2.6s ease-in-out infinite; transform-origin:50% 90%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.art-img{max-width:100%;max-height:190px;height:auto;display:block;object-fit:contain;border-radius:8px}
+.actions{display:flex; gap:16px; align-items:center; justify-content:center; margin-top:28px; min-height:64px; width:100%; position:relative}
+
+/* ---------- BUTTONS ---------- */
+button{
+  border:1.5px solid var(--line); border-radius:10px;
+  font:700 12px ui-monospace,monospace; letter-spacing:.06em; cursor:pointer;
+  touch-action:manipulation; min-height:44px; padding:12px 22px;
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s ease,filter .18s ease,background .18s ease;
+  will-change:transform;
+}
+.primary{
+  background:linear-gradient(180deg,#c99a6c,var(--pink));
+  color:#fff; box-shadow:0 4px 0 #8c6240; text-shadow:0 1px 0 #8c6240;
+}
+.secondary{background:#fffaf2;color:var(--pink-dark);box-shadow:0 3px 0 #dcc3a4}
+
+/* hover / focus pop */
+.primary:hover,.primary:focus-visible{
+  transform:translateY(-3px) scale(1.1);
+  box-shadow:0 8px 0 #8c6240,0 14px 20px #c4a27c44;
+  filter:brightness(1.06);
+}
+.secondary:hover,.secondary:focus-visible{
+  transform:translateY(-2px) scale(1.12);
+  box-shadow:0 6px 0 #dcc3a4,0 10px 16px #c4a27c22;
+  background:#fff;
+}
+button:active{transform:translateY(2px) scale(.96);box-shadow:none}
+
+/* click pop */
+button.pop{animation:pop .42s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{
+  0%{transform:scale(1)}
+  35%{transform:scale(1.28) rotate(-3deg)}
+  65%{transform:scale(.94) rotate(2deg)}
+  100%{transform:scale(1)}
+}
+
+/* YES is bigger than NO */
+#yesBtn{
+  font-size:16px; padding:17px 36px; min-height:56px; border-radius:12px;
+  animation:yesPulse 1.8s ease-in-out infinite;
+}
+#yesBtn:hover{animation:none}
+@keyframes yesPulse{0%,100%{box-shadow:0 4px 0 #8c6240,0 0 0 0 #b88a5e55}50%{box-shadow:0 4px 0 #8c6240,0 0 0 10px #b88a5e00}}
+#noBtn{
+  font-size:10px; padding:8px 15px; min-height:34px; border-radius:8px;
+  white-space:nowrap;
+  transition:left .22s cubic-bezier(.2,.9,.3,1.1),top .22s cubic-bezier(.2,.9,.3,1.1),transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s ease;
+}
+#noBtn.flee{position:fixed; z-index:50; margin:0}
+.no-spacer{display:inline-block}
+
+.progress{font:700 11px ui-monospace,monospace;color:var(--pink-dark);letter-spacing:.2em;margin:0 0 16px}
+
+/* pixel memory status bar */
+.pbar{display:flex;gap:4px;justify-content:center;margin:-6px 0 16px}
+.pbar i{
+  width:26px;height:7px;background:#e6d3b8;border-radius:0;
+  box-shadow:inset 0 -2px 0 #d6bf9f,2px 0 0 -0px transparent;
+  image-rendering:pixelated;
+}
+.pbar i.on{
+  background:#8c6240;
+  box-shadow:inset 0 -2px 0 #6b4a2e,inset 0 2px 0 #b88a5e;
+}
+.pbar i.on:last-of-type{animation:pixIn .45s steps(4) both}
+@keyframes pixIn{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
+.art{
+  width:min(100%,280px); min-height:190px; display:grid; place-items:center;
+  border:1px solid #e8dac6; border-radius:9px; background:#fffaf1;
+  margin:8px auto 20px; padding:16px;
+  box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #eadcc6,0 8px 18px #c4a27c14;
+  transform:rotate(1deg); transition:transform .3s ease;
+}
+.art:hover{transform:rotate(-1deg) scale(1.03)}
+.flowerbox{font-size:82px; filter:drop-shadow(0 5px 2px #d1b697); animation:sway 3s ease-in-out infinite; transform-origin:50% 90%}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.frog{font-size:94px;line-height:1;animation:hop 1.6s ease-in-out infinite}
+@keyframes hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-16px)}}
+.cats{font-size:76px;line-height:1.1;animation:heartbeat 1.5s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(1)}45%{transform:scale(1.07)}}
+.memory-caption{font:700 11px/1.8 ui-monospace,monospace;max-width:270px;color:#42332a}
+.next{margin-top:24px}
+.letter{
+  text-align:left;background:#fffbf3;border:1px solid #e8dac6;border-radius:8px;
+  padding:20px 18px;font:12px/2 ui-monospace,monospace;color:#4a3b2f;
+  width:100%;white-space:pre-line;
+  background-image:repeating-linear-gradient(transparent 0 23px,#f1e5d2 23px 24px);
+  box-shadow:0 8px 18px #c4a27c14;
+}
+.signature{align-self:flex-end;font-style:italic;font-size:19px;color:var(--pink-dark);margin:22px 0 0}
+.footer{text-align:center;font:9px ui-monospace,monospace;letter-spacing:.18em;color:#a8896c;margin:18px 0}
+.sparkle{color:#bd8b3d;font-size:20px;letter-spacing:8px;margin:12px;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.15)}}
+
+/* confetti hearts on YES */
+.confetti{
+  position:fixed; z-index:100; pointer-events:none; font-size:20px;
+  animation:burst .95s cubic-bezier(.1,.8,.3,1) forwards;
+}
+@keyframes burst{
+  0%{transform:translate(0,0) scale(.4);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--rot));opacity:0}
+}
+
+@media(max-width:360px){body{padding:12px 9px}.screen{padding:28px 16px;min-height:390px}.window{box-shadow:4px 5px 0 var(--shadow)}#yesBtn{padding:15px 28px}}
+@media(prefers-reduced-motion:no-preference){.window{animation:arrive .55s ease both}@keyframes arrive{from{opacity:0;transform:translateY(12px) rotate(-.35deg)}to{opacity:1;transform:translateY(0) rotate(-.35deg)}}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">✦ A LITTLE QUESTION ✦</div>
+  <section class="window" aria-live="polite">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="filename" id="fileName">SURPRISE.EXE</span></div>
+
+    <section class="screen" id="intro">
+      <div class="cat" aria-hidden="true">🐈‍⬛</div>
+      <p class="sub" style="font-family:Georgia,serif;font-style:italic;font-size:20px">I made something special<br>for you... wanna see it?</p>
+      <div class="actions" id="actions">
+        <button class="primary" id="yesBtn">♥ YES!</button>
+        <button class="secondary" id="noBtn">NO?</button>
+      </div>
+      <p class="tiny" style="margin-top:24px">THE YES BUTTON IS RIGHT THERE ♡</p>
+    </section>
+
+    <section class="screen hidden" id="welcome">
+      <div class="cat">🐈‍⬛</div>
+      <div class="tiny">♥ HEYYY, YOU! ♥</div>
+      <h1>HAPPY<br>BIRTHDAYYYYY!</h1>
+      <h2 style="font:700 15px ui-monospace,monospace;letter-spacing:.1em">♡ MY FAVOURITE HUMAN ♡</h2>
+      <p class="sub">Today is your special day, so I made a tiny something just for you.</p>
+      <div class="sparkle">✧ ✦ ✧</div>
+      <button class="primary next" data-next="memory1">OPEN YOUR MEMORIES →</button>
+    </section>
+
+    <section class="screen hidden" id="memory1">
+      <div class="progress">MEMORY 1 OF 3</div>
+      <div class="pbar" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      <div class="art"><!-- ============ FLOWER IMAGE: replace YOUR-FLOWER-IMAGE.png below with your own image file name or link ============ -->
+        <div class="flowerbox"><img class="art-img" src="sunflowers_in_a_vase_2_.jpg" alt="" onerror="this.replaceWith(document.createTextNode('💐'))"></div></div>
+      <p class="memory-caption">“SO MANY FLOWERS FOR YOUUUU!!! HAPPY BIRTHDAYYY”</p>
+      <button class="primary next" data-next="memory2">NEXT MEMORY →</button>
+    </section>
+
+    <section class="screen hidden" id="memory2">
+      <div class="progress">MEMORY 2 OF 3</div>
+      <div class="pbar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="art"><!-- ============ CUTE THINGS IMAGE: replace YOUR-CUTE-IMAGE.png below with your own image file name or link ============ -->
+        <div class="cats"><img class="art-img" src="cat.jpg" alt="" onerror="this.replaceWith(document.createTextNode('🐱💕🐱'))"></div></div>
+      <p class="memory-caption">“A LITTLE REMINDER THAT YOU DESERVE ALL THE CUTE THINGS.”</p>
+      <button class="primary next" data-next="memory3">ONE MORE →</button>
+    </section>
+
+    <section class="screen hidden" id="memory3">
+      <div class="progress">MEMORY 3 OF 3</div>
+      <div class="pbar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="art"><!-- ============ FROG IMAGE: replace YOUR-FROG-IMAGE.png below with your own image file name or link ============ -->
+        <div class="frog"><img class="art-img" src="frog.jpg" alt="" onerror="this.replaceWith(document.createTextNode('🐸'))"></div></div>
+      <p class="memory-caption">“YOUR SPECIAL BIRTHDAY GIFT. PLEASE ACCEPT THIS VERY IMPORTANT FROG.”</p>
+      <button class="primary next" data-next="letter">READ YOUR LETTER →</button>
+    </section>
+
+    <section class="screen hidden" id="letter">
+      <div class="tiny">♥ INCOMING MESSAGE ♥</div>
+      <h2 style="font:700 17px ui-monospace,monospace;letter-spacing:.08em">A LITTLE NOTE FOR YOU</h2>
+      <div class="letter" id="letterText">Happy Birthday to someone who makes ordinary moments feel a little brighter.
+
+I hope this birthday brings you happiness, new adventures, unexpected good things and plenty of reasons to smile(like me 😉).
+
+You deserve beautiful memories, kind people and all the little things that make life lovely.
+
+Keep being wonderfully you. I'm really glad I know you. ♡</div>
+      <div class="signature">With lots of love,<br>— your favourite human ✨</div>
+      <button class="primary next" id="replayBtn">REPLAY THE SURPRISE ↻</button>
+    </section>
+  </section>
+  <div class="footer">MADE WITH ♡, JUST FOR YOU</div>
+</main>
+<script>
+/* ---------- floating background hearts ---------- */
+(function(){
+  const glyphs=['♥','♡','✦','✧'];
+  for(let i=0;i<14;i++){
+    const h=document.createElement('span');
+    h.className='float-heart';
+    h.textContent=glyphs[i%glyphs.length];
+    h.style.left=(Math.random()*100)+'vw';
+    h.style.fontSize=(12+Math.random()*20)+'px';
+    h.style.animationDuration=(9+Math.random()*9)+'s';
+    h.style.animationDelay=(-Math.random()*14)+'s';
+    document.body.appendChild(h);
+  }
+})();
+
+/* ---------- screens ---------- */
+const screens=[...document.querySelectorAll('.screen')];
+const no=document.getElementById('noBtn');
+const yes=document.getElementById('yesBtn');
+const actions=document.getElementById('actions');
+
+function show(id){
+  if(id==='intro') resetNo();
+  no.classList.toggle('hidden', id!=='intro' && no.classList.contains('flee'));
+  screens.forEach(s=>s.classList.toggle('hidden',s.id!==id));
+  const names={intro:'SURPRISE.EXE',welcome:'BIRTHDAY.EXE',memory1:'MEMORY_01.PNG',memory2:'MEMORY_02.PNG',memory3:'MEMORY_03.PNG',letter:'A_NOTE_FOR_YOU.TXT'};
+  document.getElementById('fileName').textContent=names[id]||'SURPRISE.EXE';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* click "pop" on every button */
+function popIt(btn){
+  btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+  btn.addEventListener('animationend',()=>btn.classList.remove('pop'),{once:true});
+}
+function confettiFrom(el){
+  const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const bits=['♥','✦','💖','✧','🎉','♡'];
+  for(let i=0;i<18;i++){
+    const c=document.createElement('span');
+    c.className='confetti'; c.textContent=bits[i%bits.length];
+    const a=Math.random()*Math.PI*2, d=60+Math.random()*110;
+    c.style.left=cx+'px'; c.style.top=cy+'px';
+    c.style.setProperty('--dx',Math.cos(a)*d+'px');
+    c.style.setProperty('--dy',Math.sin(a)*d-30+'px');
+    c.style.setProperty('--rot',(Math.random()*360-180)+'deg');
+    c.style.color=['#b88a5e','#bd8b3d','#a9c4a0','#e8c9a0'][i%4];
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1000);
+  }
+}
+document.querySelectorAll('button').forEach(b=>{
+  if(b!==no) b.addEventListener('click',()=>popIt(b));
+});
+
+yes.addEventListener('click',()=>{
+  confettiFrom(yes);
+  setTimeout(()=>show('welcome'),380);
+});
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.next;
+  setTimeout(()=>show(id),id==='intro'?0:160);
+}));
+document.getElementById('replayBtn').addEventListener('click',()=>show('intro'));
+
+/* ---------- the unclickable NO button ---------- */
+const NO_TEXTS=['WAIT! WHAT?','STILL NO?','TRY AGAIN','COME ON!'];
+let textIdx=-1, spacer=null, lastDodge=0;
+const FLEE_RADIUS=45;       // how close the cursor can get before NO runs away
+const JUMP_MIN=90, JUMP_MAX=170;  // how far (px) NO hops from where it is now
+const CATCH_CHANCE=0.3;     // chance a direct tap/click actually lands
+
+function leaveNest(){
+  if(no.classList.contains('flee')) return;
+  const r=no.getBoundingClientRect();
+  spacer=document.createElement('span');
+  spacer.className='no-spacer';
+  spacer.style.width=r.width+'px'; spacer.style.height=r.height+'px';
+  actions.insertBefore(spacer,no);
+  document.body.appendChild(no);     // escape the window's transform/clipping
+  no.classList.add('flee');
+  no.style.transition='none';
+  no.style.left=r.left+'px'; no.style.top=r.top+'px';
+  void no.offsetWidth;
+  no.style.transition='';
+}
+
+function resetNo(){
+  if(spacer){ actions.insertBefore(no,spacer); spacer.remove(); spacer=null; }
+  no.classList.remove('flee','hidden');
+  no.style.left=''; no.style.top='';
+  no.textContent='NO?'; textIdx=-1;
+}
+
+function dodge(px,py,force){
+  const now=performance.now();
+  if(!force && now-lastDodge<260) return;   // let the text be readable
+  lastDodge=now;
+
+  leaveNest();
+  textIdx=(textIdx+1)%NO_TEXTS.length;
+  no.textContent=NO_TEXTS[textIdx];
+  popIt(no);
+
+  const w=no.offsetWidth, h=no.offsetHeight, m=10;
+  const vw=document.documentElement.clientWidth, vh=window.innerHeight;
+  const maxX=Math.max(m,vw-w-m), maxY=Math.max(m,vh-h-m);
+  const cur=no.getBoundingClientRect();
+  let best=null, bestD=-1;
+  for(let i=0;i<20;i++){
+    const ang=Math.random()*Math.PI*2;
+    const dist=JUMP_MIN+Math.random()*(JUMP_MAX-JUMP_MIN);
+    const x=Math.min(maxX,Math.max(m,cur.left+Math.cos(ang)*dist));
+    const y=Math.min(maxY,Math.max(m,cur.top+Math.sin(ang)*dist));
+    const d=Math.hypot(x+w/2-px,y+h/2-py);
+    if(d>bestD){bestD=d;best={x,y};}
+  }
+  no.style.left=best.x+'px'; no.style.top=best.y+'px';
+}
+
+/* run away BEFORE the cursor even touches it */
+document.addEventListener('pointermove',e=>{
+  if(no.classList.contains('hidden') || document.getElementById('intro').classList.contains('hidden')) return;
+  const r=no.getBoundingClientRect();
+  const cx=Math.max(r.left,Math.min(e.clientX,r.right));
+  const cy=Math.max(r.top,Math.min(e.clientY,r.bottom));
+  if(Math.hypot(e.clientX-cx,e.clientY-cy)<FLEE_RADIUS) dodge(e.clientX,e.clientY);
+});
+// a direct tap/click sometimes lands -> they caught it, so they win!
+function caught(){
+  confettiFrom(no);
+  setTimeout(()=>show('welcome'),380);
+}
+no.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(Math.random()<CATCH_CHANCE) caught();
+  else dodge(e.clientX,e.clientY,true);
+});
+no.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+no.addEventListener('click',e=>e.preventDefault());
+window.addEventListener('resize',()=>{
+  if(no.classList.contains('flee')){
+    const r=no.getBoundingClientRect();
+    no.style.left=Math.min(r.left,window.innerWidth-r.width-10)+'px';
+    no.style.top=Math.min(r.top,window.innerHeight-r.height-10)+'px';
+  }
+});
+</script>
+</body>
+</html>
