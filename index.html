@@ -334,7 +334,7 @@ const NO_TEXTS=['WAIT! WHAT?','STILL NO?','TRY AGAIN','COME ON!'];
 let textIdx=-1, spacer=null, lastDodge=0;
 const FLEE_RADIUS=45;       // how close the cursor can get before NO runs away
 const JUMP_MIN=90, JUMP_MAX=170;  // how far (px) NO hops from where it is now
-const CATCH_CHANCE=0.3;     // chance a direct tap/click actually lands
+const CATCH_CHANCE=0.3;     // chance a mouse click on NO actually lands (touch screens: never, so taps can't "accidentally" win)
 
 function leaveNest(){
   if(no.classList.contains('flee')) return;
@@ -378,9 +378,13 @@ function dodge(px,py,force){
     const dist=JUMP_MIN+Math.random()*(JUMP_MAX-JUMP_MIN);
     const x=Math.min(maxX,Math.max(m,cur.left+Math.cos(ang)*dist));
     const y=Math.min(maxY,Math.max(m,cur.top+Math.sin(ang)*dist));
+    const yr=yes.getBoundingClientRect(), pad=14;
+    const onYes=x<yr.right+pad && x+w>yr.left-pad && y<yr.bottom+pad && y+h>yr.top-pad;
+    if(onYes) continue;
     const d=Math.hypot(x+w/2-px,y+h/2-py);
     if(d>bestD){bestD=d;best={x,y};}
   }
+  if(!best) best={x:Math.min(maxX,Math.max(m,cur.left+JUMP_MAX)),y:Math.min(maxY,Math.max(m,cur.top+JUMP_MAX))};
   no.style.left=best.x+'px'; no.style.top=best.y+'px';
 }
 
@@ -399,11 +403,11 @@ function caught(){
 }
 no.addEventListener('pointerdown',e=>{
   e.preventDefault();
-  if(Math.random()<CATCH_CHANCE) caught();
+  if(e.pointerType==='mouse' && Math.random()<CATCH_CHANCE) caught();
   else dodge(e.clientX,e.clientY,true);
 });
 no.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-no.addEventListener('click',e=>e.preventDefault());
+no.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
 window.addEventListener('resize',()=>{
   if(no.classList.contains('flee')){
     const r=no.getBoundingClientRect();
